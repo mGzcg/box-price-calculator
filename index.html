@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>纸箱报价计算器 - 免费使用</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { 
+            font-family: 'Microsoft YaHei', sans-serif; 
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+            padding: 30px;
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .header h1 {
+            color: #333;
+            font-size: 24px;
+            margin-bottom: 10px;
+        }
+        .header p {
+            color: #666;
+        }
+        .input-group {
+            margin-bottom: 20px;
+        }
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: bold;
+        }
+        .input-group select, .input-group input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+        .input-group select:focus, .input-group input:focus {
+            border-color: #667eea;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        .dimensions {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 10px;
+        }
+        .options {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        .option-checkbox {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .calculate-btn {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.3s;
+            margin: 20px 0;
+        }
+        .calculate-btn:hover {
+            transform: translateY(-2px);
+        }
+        .result-box {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+            display: none;
+            animation: fadeIn 0.5s;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .result-item {
+            display: flex;
+            justify-content: space-between;
+            margin: 10px 0;
+            padding-bottom: 10px;
+            border-bottom: 1px solid rgba(255,255,255,0.2);
+        }
+        .result-item:last-child {
+            border-bottom: none;
+        }
+        .qr-section {
+            text-align: center;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 2px dashed #ddd;
+        }
+        .qr-code {
+            width: 150px;
+            height: 150px;
+            margin: 15px auto;
+            background: #f5f5f5;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 10px;
+            font-size: 12px;
+            color: #666;
+        }
+        .share-text {
+            color: #666;
+            margin-top: 10px;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📦 纸箱报价计算器</h1>
+            <p>免费在线查询，无需注册，立即计算</p>
+        </div>
+        
+        <!-- 选择纸箱类型 -->
+        <div class="input-group">
+            <label>纸箱类型</label>
+            <select id="boxType">
+                <option value="regular">普通纸箱</option>
+                <option value="hard">加强纸箱</option>
+                <option value="corrugated">瓦楞纸箱</option>
+                <option value="custom">定制异形箱</option>
+            </select>
+        </div>
+        
+        <!-- 选择材质 -->
+        <div class="input-group">
+            <label>材质厚度</label>
+            <select id="material">
+                <option value="thin">薄纸 (K3K)</option>
+                <option value="medium">中等 (K5K)</option>
+                <option value="thick">加厚 (K7K)</option>
+                <option value="double">双层瓦楞</option>
+            </select>
+        </div>
+        
+        <!-- 输入尺寸 -->
+        <div class="input-group">
+            <label>尺寸 (厘米)</label>
+            <div class="dimensions">
+                <input type="number" id="length" placeholder="长" min="1" max="200" value="30">
+                <input type="number" id="width" placeholder="宽" min="1" max="200" value="20">
+                <input type="number" id="height" placeholder="高" min="1" max="200" value="15">
+            </div>
+        </div>
+        
+        <!-- 选择数量 -->
+        <div class="input-group">
+            <label>订购数量</label>
+            <select id="quantity">
+                <option value="100">100个以下</option>
+                <option value="500" selected>100-500个</option>
+                <option value="1000">500-1000个</option>
+                <option value="5000">1000个以上</option>
+            </select>
+        </div>
+        
+        <!-- 特殊要求 -->
+        <div class="input-group">
+            <label>特殊要求 (可多选)</label>
+            <div class="options">
+                <label class="option-checkbox">
+                    <input type="checkbox" id="print"> 印刷LOGO
+                </label>
+                <label class="option-checkbox">
+                    <input type="checkbox" id="waterproof"> 防水处理
+                </label>
+                <label class="option-checkbox">
+                    <input type="checkbox" id="handle"> 手提孔
+                </label>
+                <label class="option-checkbox">
+                    <input type="checkbox" id="urgent"> 加急生产
+                </label>
+            </div>
+        </div>
+        
+        <!-- 计算按钮 -->
+        <button class="calculate-btn" onclick="calculatePrice()">
+            🧮 立即计算报价
+        </button>
+        
+        <!-- 结果显示 -->
+        <div class="result-box" id="resultBox">
+            <div class="result-item">
+                <span>纸箱类型：</span>
+                <span id="resultType">-</span>
+            </div>
+            <div class="result-item">
+                <span>尺寸规格：</span>
+                <span id="resultSize">-</span>
+            </div>
+            <div class="result-item">
+                <span>单价：</span>
+                <span id="unitPrice" style="font-weight: bold;">-</span>
+            </div>
+            <div class="result-item">
+                <span>总价：</span>
+                <span id="totalPrice" style="font-size: 24px; color: #ffeb3b;">-</span>
+            </div>
+            <div class="result-item">
+                <span>生产周期：</span>
+                <span id="deliveryTime">-</span>
+            </div>
+        </div>
+        
+        <!-- 二维码分享 -->
+        <div class="qr-section">
+            <p style="color: #333; font-weight: bold;">📱 手机扫码使用</p>
+            <div class="qr-code" id="qrCode">
+                扫码使用纸箱报价工具
+            </div>
+            <p class="share-text">将此页面链接发送给客户，随时随地查询报价</p>
+        </div>
+    </div>
+
+    <script>
+        // 价格计算规则
+        const priceRules = {
+            regular: { base: 1.5, sizeFactor: 0.01 },
+            hard: { base: 2.2, sizeFactor: 0.012 },
+            corrugated: { base: 2.8, sizeFactor: 0.015 },
+            custom: { base: 3.5, sizeFactor: 0.02 }
+        };
+        
+        const materialMultiplier = {
+            thin: 1.0,
+            medium: 1.3,
+            thick: 1.6,
+            double: 2.0
+        };
+        
+        const quantityDiscount = {
+            100: 1.0,
+            500: 0.95,
+            1000: 0.9,
+            5000: 0.85
+        };
+        
+        const extraCosts = {
+            print: 0.3,
+            waterproof: 0.5,
+            handle: 0.2,
+            urgent: 0.4
+        };
+        
+        function calculatePrice() {
+            // 获取用户输入
+            const boxType = document.getElementById('boxType').value;
+            const material = document.getElementById('material').value;
+            const length = parseFloat(document.getElementById('length').value) || 30;
+            const width = parseFloat(document.getElementById('width').value) || 20;
+            const height = parseFloat(document.getElementById('height').value) || 15;
+            const quantity = parseInt(document.getElementById('quantity').value) || 500;
+            
+            // 计算体积（平方厘米）
+            const volume = (length * width * 2 + length * height * 2 + width * height * 2) / 10000;
+            
+            // 基础计算
+            const basePrice = priceRules[boxType].base;
+            const sizeCost = volume * priceRules[boxType].sizeFactor;
+            const materialCost = materialMultiplier[material];
+            
+            // 数量折扣
+            let discount = 1.0;
+            if (quantity >= 5000) discount = quantityDiscount[5000];
+            else if (quantity >= 1000) discount = quantityDiscount[1000];
+            else if (quantity >= 500) discount = quantityDiscount[500];
+            else discount = quantityDiscount[100];
+            
+            // 额外费用
+            let extras = 0;
+            if (document.getElementById('print').checked) extras += extraCosts.print;
+            if (document.getElementById('waterproof').checked) extras += extraCosts.waterproof;
+            if (document.getElementById('handle').checked) extras += extraCosts.handle;
+            if (document.getElementById('urgent').checked) extras += extraCosts.urgent;
+            
+            // 计算单价和总价
+            let unitPrice = (basePrice + sizeCost) * materialCost * discount + extras;
+            unitPrice = Math.round(unitPrice * 100) / 100; // 保留两位小数
+            
+            let totalPrice = unitPrice * quantity;
+            totalPrice = Math.round(totalPrice * 100) / 100;
+            
+            // 更新结果显示
+            document.getElementById('resultType').textContent = 
+                document.getElementById('boxType').options[document.getElementById('boxType').selectedIndex].text;
+            
+            document.getElementById('resultSize').textContent = 
+                `${length}×${width}×${height}cm`;
+            
+            document.getElementById('unitPrice').textContent = `¥${unitPrice}`;
+            document.getElementById('totalPrice').textContent = `¥${totalPrice}`;
+            
+            // 生产周期
+            let deliveryDays = 5;
+            if (quantity > 1000) deliveryDays = 7;
+            if (document.getElementById('urgent').checked) deliveryDays = 3;
+            document.getElementById('deliveryTime').textContent = `${deliveryDays}天`;
+            
+            // 显示结果
+            document.getElementById('resultBox').style.display = 'block';
+            
+            // 生成二维码文本
+            generateQRCode(length, width, height, boxType);
+        }
+        
+        function generateQRCode(l, w, h, type) {
+            const qrText = `纸箱报价查询
+尺寸: ${l}×${w}×${h}cm
+类型: ${type}
+时间: ${new Date().toLocaleDateString()}
+链接: ${window.location.href}`;
+            
+            // 这里可以集成真正的二维码生成库
+            // 免费方案：使用qrcode.js库
+            document.getElementById('qrCode').innerHTML = `
+                <div style="text-align:center; padding:10px;">
+                    <div style="font-size:12px; margin-bottom:5px;">扫码分享</div>
+                    <div style="font-size:10px; color:#888;">报价工具</div>
+                </div>`;
+        }
+        
+        // 页面加载时生成默认二维码
+        window.onload = function() {
+            calculatePrice();
+        };
+    </script>
+</body>
+</html>
