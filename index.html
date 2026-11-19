@@ -3,357 +3,1077 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>纸箱报价计算器 - 免费使用</title>
+    <title>长美纸箱报价系统</title>
     <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        body { 
-            font-family: 'Microsoft YaHei', sans-serif; 
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            min-height: 100vh;
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Microsoft YaHei", Arial, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
             padding: 20px;
         }
+        
         .container {
-            max-width: 600px;
+            max-width: 1200px;
             margin: 0 auto;
             background: white;
-            border-radius: 20px;
-            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
             overflow: hidden;
-            padding: 30px;
         }
-        .header {
-            text-align: center;
-            margin-bottom: 30px;
+
+        .tab-container {
+            display: flex;
+            border-bottom: 1px solid #eee;
         }
-        .header h1 {
-            color: #333;
-            font-size: 24px;
-            margin-bottom: 10px;
-        }
-        .header p {
+        
+        .tab-btn {
+            padding: 15px 30px;
+            background: #f5f7fa;
+            border: none;
+            font-size: 18px;
+            font-weight: bold;
             color: #666;
+            cursor: pointer;
+            transition: all 0.3s;
+            flex: 1;
+            text-align: center;
         }
-        .input-group {
+        
+        .tab-btn.active {
+            background: #2E86AB;
+            color: white;
+        }
+        
+        .tab-btn:hover:not(.active) {
+            background: #e8f4f8;
+            color: #2E86AB;
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #2E86AB, #1A5F7A);
+            color: white;
+            padding: 20px 30px;
+            text-align: center;
+            cursor: default;
+            position: relative;
+        }
+        
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 8px;
+            transition: all 0.2s;
+        }
+        
+        .header p {
+            font-size: 16px;
+            opacity: 0.9;
+        }
+        
+        .price-reference-panel {
+            display: none !important;
+        }
+
+        .form-section {
+            padding: 30px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .form-title {
+            font-size: 20px;
+            color: #2E86AB;
             margin-bottom: 20px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: flex-start;
+            cursor: pointer;
         }
-        .input-group label {
+        
+        .form-title::before {
+            content: "";
+            display: inline-block;
+            width: 4px;
+            height: 20px;
+            background: #2E86AB;
+            margin-right: 10px;
+        }
+        
+        .toggle-btn {
+            background: transparent;
+            border: none;
+            color: #2E86AB;
+            font-size: 16px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            padding: 5px 10px;
+            border-radius: 4px;
+            transition: background-color 0.2s;
+        }
+        
+        .toggle-btn:hover {
+            background-color: rgba(46, 134, 171, 0.1);
+        }
+        
+        .toggle-icon {
+            font-size: 14px;
+            transition: transform 0.3s ease;
+        }
+        
+        .toggle-icon.rotated {
+            transform: rotate(180deg);
+        }
+        
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+        
+        .size-group {
+            grid-column: 1 / -1;
+            margin-bottom: 0px;
+        }
+        
+        .size-group label {
             display: block;
             margin-bottom: 8px;
-            color: #333;
+            font-weight: 500;
+            color: #555;
+        }
+        
+        .size-inputs {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+        }
+        
+        .form-group {
+            margin-bottom: 0px;
+        }
+        
+        .form-group.full-width {
+            grid-column: 1 / -1;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #555;
+        }
+        
+        .form-group input, 
+        .form-group select {
+            width: 100%;
+            padding: 10px 15px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        
+        .form-group input:focus, 
+        .form-group select:focus {
+            outline: none;
+            border-color: #2E86AB;
+            box-shadow: 0 0 0 2px rgba(46, 134, 171, 0.1);
+        }
+        
+        .process-section {
+            padding: 30px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .process-item {
+            background: #f8f9fa;
+            padding: 2px;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        
+        .process-item label {
+            font-weight: 500;
+            color: #2E86AB;
+            font-size: 16px;
+            min-width: 60px;
+        }
+        
+        .process-item .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .process-item input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+        }
+        
+        .process-item .input-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        
+        .process-item .input-group input {
+            width: 60px;
+            height:30px;
+            padding: 8px 10px;
+            text-align: center;
+        }
+        
+        .process-item .input-group select {
+            padding: 8px 10px;
+            border-radius: 4px;
+            border: 1px solid #ddd;
+        }
+        
+        .process-item .unit {
+            color: #666;
+            font-size: 14px;
+        }
+        
+        .price-section {
+            padding: 0 30px;
+            border-bottom: 1px solid #eee;
+            overflow: hidden;
+            max-height: 0;
+            transition: max-height 0.5s ease, padding 0.5s ease;
+        }
+        
+        .price-section.expanded {
+            padding: 30px;
+            max-height: 1500px;
+        }
+        
+        .price-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+        
+        .price-grid.second-row {
+            margin-top: 20px;
+            border-top: 1px dashed #eee;
+            padding-top: 20px;
+        }
+        
+        .price-item {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #A23B72;
+        }
+        
+        .price-item.process {
+            border-left-color: #F18F01;
+        }
+        
+        .price-item label {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 8px;
+            display: block;
+        }
+        
+        .price-item .amount {
+            font-size: 18px;
+            font-weight: bold;
+            color: #A23B72;
+        }
+        
+        .price-item.process .amount {
+            color: #F18F01;
+        }
+        
+        .total-section {
+            padding: 30px;
+            background: #f8f9fa;
+        }
+        
+        .total-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+        
+        .total-item {
+            background: #A23B72;
+            color: white;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+        }
+        
+        .total-item label {
+            font-size: 16px;
+            opacity: 0.9;
+            margin-bottom: 10px;
+            display: block;
+        }
+        
+        .total-item .amount {
+            font-size: 24px;
             font-weight: bold;
         }
-        .input-group select, .input-group input {
-            width: 100%;
-            padding: 12px;
-            border: 2px solid #ddd;
-            border-radius: 10px;
-            font-size: 16px;
-            transition: all 0.3s;
+        
+        .btn-section {
+            padding: 20px 30px;
+            text-align: center;
+            background: white;
         }
-        .input-group select:focus, .input-group input:focus {
-            border-color: #667eea;
-            outline: none;
-            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        
+        .calculate-btn {
+            background: linear-gradient(135deg, #F18F01, #E07B00);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            font-size: 18px;
+            font-weight: bold;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: transform 0.2s;
         }
-        .dimensions {
+        
+        .calculate-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(241, 143, 1, 0.3);
+        }
+        
+        .grass-price-grid {
             display: grid;
-            grid-template-columns: 1fr 1fr 1fr;
-            gap: 10px;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            padding: 20px 0;
         }
-        .options {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 10px;
-            margin-top: 10px;
+        
+        .grass-price-item {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #2E86AB;
         }
-        .option-checkbox {
+        
+        .grass-check-group {
             display: flex;
             align-items: center;
             gap: 8px;
+            margin-top: 5px;
         }
-        .calculate-btn {
-            width: 100%;
-            padding: 16px;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
-            border: none;
-            border-radius: 10px;
-            font-size: 18px;
-            font-weight: bold;
+        .grass-check-group input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
             cursor: pointer;
-            transition: transform 0.3s;
-            margin: 20px 0;
         }
-        .calculate-btn:hover {
-            transform: translateY(-2px);
+        .grass-check-group label {
+            margin: 0 !important;
+            cursor: pointer;
+            color: #2E86AB;
         }
-        .result-box {
-            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
-            color: white;
-            padding: 20px;
-            border-radius: 10px;
-            margin-top: 20px;
-            display: none;
-            animation: fadeIn 0.5s;
+
+        @media (max-width: 768px) {
+            .container {
+                margin: 0;
+                border-radius: 0;
+                box-shadow: none;
+            }
+            
+            .header h1 {
+                font-size: 24px;
+            }
+            
+            .form-section, .total-section, .process-section {
+                padding: 20px 15px;
+            }
+            
+            .price-section.expanded {
+                padding: 20px 15px;
+            }
+            
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .size-inputs {
+                grid-template-columns: 1fr 1fr 1fr;
+            }
+            
+            .total-item .amount {
+                font-size: 20px;
+            }
+            
+            .price-reference-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .process-item {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .price-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .tab-btn {
+                padding: 10px 15px;
+                font-size: 16px;
+            }
         }
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(10px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-        .result-item {
-            display: flex;
-            justify-content: space-between;
-            margin: 10px 0;
-            padding-bottom: 10px;
-            border-bottom: 1px solid rgba(255,255,255,0.2);
-        }
-        .result-item:last-child {
-            border-bottom: none;
-        }
-        .qr-section {
-            text-align: center;
-            margin-top: 30px;
-            padding-top: 20px;
-            border-top: 2px dashed #ddd;
-        }
-        .qr-code {
-            width: 150px;
-            height: 150px;
-            margin: 15px auto;
-            background: #f5f5f5;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            border-radius: 10px;
-            font-size: 12px;
-            color: #666;
-        }
-        .share-text {
-            color: #666;
-            margin-top: 10px;
-            font-size: 14px;
-        }
+
+        .admin-price-panel{position:fixed;bottom:20px;right:20px;width:320px;background:white;padding:15px;border-radius:12px;box-shadow:0 0 10px rgba(0,0,0,0.2);display:none;z-index:999;max-height:80vh;overflow-y:auto;}
+        .admin-price-panel.show{display:block}
+        .price-row{display:flex;justify-content:space-between;margin:5px 0}
+        .price-row input{width:90px;text-align:center}
+        .save-to-server{background:red;color:white;border:none;padding:8px;width:100%;margin-top:10px;border-radius:6px}
+        .close-admin{background:#666;color:white;border:none;padding:8px;width:100%;margin-top:8px;border-radius:6px}
+        .open-admin{position:fixed;bottom:20px;right:20px;width:50px;height:50px;background:blue;color:white;border:none;border-radius:50%;font-size:20px;cursor:pointer}
+        .panel-title{font-weight:bold;margin-bottom:10px;color:#2E86AB;text-align:center;}
     </style>
 </head>
 <body>
     <div class="container">
-        <div class="header">
-            <h1>📦 纸箱报价计算器</h1>
-            <p>免费在线查询，无需注册，立即计算</p>
+        <div class="tab-container">
+            <button class="tab-btn active" data-tab="color-box">彩箱报价</button>
+            <button class="tab-btn" data-tab="grass-box">草箱报价</button>
         </div>
-        
-        <!-- 选择纸箱类型 -->
-        <div class="input-group">
-            <label>纸箱类型</label>
-            <select id="boxType">
-                <option value="regular">普通纸箱</option>
-                <option value="hard">加强纸箱</option>
-                <option value="corrugated">瓦楞纸箱</option>
-                <option value="custom">定制异形箱</option>
-            </select>
-        </div>
-        
-        <!-- 选择材质 -->
-        <div class="input-group">
-            <label>材质厚度</label>
-            <select id="material">
-                <option value="thin">薄纸 (K3K)</option>
-                <option value="medium">中等 (K5K)</option>
-                <option value="thick">加厚 (K7K)</option>
-                <option value="double">双层瓦楞</option>
-            </select>
-        </div>
-        
-        <!-- 输入尺寸 -->
-        <div class="input-group">
-            <label>尺寸 (厘米)</label>
-            <div class="dimensions">
-                <input type="number" id="length" placeholder="长" min="1" max="200" value="30">
-                <input type="number" id="width" placeholder="宽" min="1" max="200" value="20">
-                <input type="number" id="height" placeholder="高" min="1" max="200" value="15">
+
+        <div class="tab-content active" id="color-box">
+            <div class="header" id="color-header">
+                <h1>长美纸箱报价系统 - 彩箱</h1>
+                <div class="price-reference-panel" id="color-price-reference-panel"></div>
+            </div>
+            
+            <div class="form-section">
+                <div class="form-title">基础信息输入</div>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="product-type">产品类型</label>
+                        <select id="product-type">
+                            <option value="double-cover">双大盖盒型</option>
+                            <option value="flat-fold">平口对折盒型</option>
+                            <option value="roof-box">屋脊箱盒型</option>
+                            <option value="opposite-box">对口箱</option>
+                            <option value="concave-box">下凹盒型</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="handle-type">提手类型</label>
+                        <select id="handle-type">
+                            <option value="none" selected>无</option>
+                            <option value="plastic">普通塑料提手</option>
+                            <option value="rope">三股绳</option>
+                        </select>
+                    </div>
+                    <div class="size-group">
+                        <label>纸箱尺寸（mm）</label>
+                        <div class="size-inputs">
+                            <div class="form-group"><label for="length">长度</label><input type="number" id="length" value="350" min="1"></div>
+                            <div class="form-group"><label for="width">宽度</label><input type="number" id="width" value="100" min="1"></div>
+                            <div class="form-group"><label for="height">高度</label><input type="number" id="height" value="250" min="1"></div>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="paper-type">面纸规格</label>
+                        <select id="paper-type">
+                            <option value="250g-whiteboard" data-weight="0.25" data-price="2800">250g白板</option>
+                            <option value="300g-whiteboard" data-weight="0.30" data-price="2700">300g白板</option>
+                            <option value="350g-whiteboard" data-weight="0.35" data-price="2600">350g白板</option>
+                            <option value="250g-whitecard" data-weight="0.25" data-price="3400">250g白卡</option>
+                            <option value="300g-whitecard" data-weight="0.30" data-price="3400">300g白卡</option>
+                            <option value="350g-whitecard" data-weight="0.35" data-price="3400">350g白卡</option>
+                            <option value="250g-hailong" data-weight="0.25" data-price="4200">250g海龙牛卡</option>
+                            <option value="250g-boxboard" data-weight="0.25" data-price="3500">250g箱板纸</option>
+                            <option value="300g-boxboard" data-weight="0.30" data-price="3500">300g箱板纸</option>
+                            <option value="350g-boxboard" data-weight="0.35" data-price="3500">350g箱板纸</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="corrugated-type">瓦楞规格</label>
+                        <select id="corrugated-type">
+                            <option value="130-130" data-price="1.08">130-130</option>
+                            <option value="140-140" data-price="1.17">140-140</option>
+                            <option value="160-150" data-price="1.27">160-150</option>
+                            <option value="130-140-white" data-price="1.29">130-140白</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="quantity">订单数量（个）</label>
+                        <input type="number" id="quantity" value="1000" min="1">
+                    </div>
+                </div>
+            </div>
+            
+            <div class="process-section">
+                <div class="form-title">后道工序设置</div>
+                <div class="process-item">
+                    <label>烫金：</label>
+                    <div class="checkbox-group"><input type="checkbox" id="gold-stamping"><label for="gold-stamping">烫金</label><select id="gold-type"><option value="red-gold">烫红金</option><option value="gold">烫金</option><option value="silver">烫银</option></select></div>
+                    <div class="input-group"><input type="number" id="gold-length" placeholder="长" min="1"><span>×</span><input type="number" id="gold-width" placeholder="宽" min="1"><span class="unit">mm</span></div>
+                </div>
+                <div class="process-item">
+                    <label>天窗：</label>
+                    <div class="checkbox-group"><input type="checkbox" id="skylight"><label for="skylight">天窗</label><select id="skylight-type"><option value="10丝">10丝</option><option value="12丝">12丝</option><option value="15丝">15丝</option></select></div>
+                    <div class="input-group"><input type="number" id="skylight-length" placeholder="长" min="1"><span>×</span><input type="number" id="skylight-width" placeholder="宽" min="1"><span class="unit">mm</span></div>
+                </div>
+                <div class="process-item">
+                    <label>激凸：</label>
+                    <div class="checkbox-group"><input type="checkbox" id="emboss"><label for="emboss">激凸</label></div>
+                    <div class="input-group"><input type="number" id="emboss-length" placeholder="长" min="1"><span>×</span><input type="number" id="emboss-width" placeholder="宽" min="1"><span class="unit">mm</span></div>
+                </div>
+                <div class="process-item">
+                    <label>压纹：</label>
+                    <div class="checkbox-group"><input type="checkbox" id="embossing"><label for="embossing">压纹</label></div>
+                </div>
+                <div class="process-item">
+                    <label>UV：</label>
+                    <div class="checkbox-group"><input type="checkbox" id="uv-process"><label for="uv-process">UV</label></div>
+                    <div class="input-group"><input type="number" id="uv-length" placeholder="长" min="1"><span>×</span><input type="number" id="uv-width" placeholder="宽" min="1"><span class="unit">mm</span></div>
+                </div>
+                <div class="process-item">
+                    <label>深压纹：</label>
+                    <div class="checkbox-group"><input type="checkbox" id="deep-emboss-front"><label for="deep-emboss-front">正面深压</label><input type="checkbox" id="deep-emboss-side"><label for="deep-emboss-side">侧面深压</label></div>
+                </div>
+            </div>
+            
+            <div class="price-section" id="color-price-section">
+                <div class="form-title">
+                    <span>价格明细</span>
+                    <button class="toggle-btn" id="color-price-toggle-btn">
+                        <span class="toggle-icon">▶</span> 展开
+                    </button>
+                </div>
+                <div class="price-grid">
+                    <div class="price-item"><label>面纸款</label><div class="amount" id="paper-amount">¥ 0.00</div></div>
+                    <div class="price-item"><label>印刷款</label><div class="amount" id="print-amount">¥ 0.00</div></div>
+                    <div class="price-item"><label>覆膜款</label><div class="amount" id="film-amount">¥ 0.00</div></div>
+                    <div class="price-item"><label>瓦楞款</label><div class="amount" id="corrugated-amount">¥ 0.00</div></div>
+                    <div class="price-item"><label>刀版款</label><div class="amount" id="cutting-amount">¥ 150.00</div></div>
+                    <div class="price-item"><label>加工费</label><div class="amount" id="processing-amount">¥ 0.00</div></div>
+                    <div class="price-item"><label>提手费</label><div class="amount" id="handle-amount">¥ 0.00</div></div>
+                    <div class="price-item"><label>设计费</label><div class="amount" id="design-amount">¥ 100.00</div></div>
+                </div>
+                <div class="price-grid.second-row">
+                    <div class="price-item process"><label>烫金费用</label><div class="amount" id="gold-total-amount">¥ 0.00</div></div>
+                    <div class="price-item process"><label>天窗费用</label><div class="amount" id="skylight-total-amount">¥ 0.00</div></div>
+                    <div class="price-item process"><label>激凸费用</label><div class="amount" id="emboss-total-amount">¥ 0.00</div></div>
+                    <div class="price-item process"><label>压纹费用</label><div class="amount" id="embossing-amount">¥ 0.00</div></div>
+                    <div class="price-item process"><label>UV费用</label><div class="amount" id="uv-total-amount">¥ 0.00</div></div>
+                    <div class="price-item process"><label>深压纹费用</label><div class="amount" id="deep-emboss-total-amount">¥ 0.00</div></div>
+                    <div class="price-item process"><label>后道工序合计</label><div class="amount" id="process-total-amount">¥ 0.00</div></div>
+                </div>
+            </div>
+            
+            <div class="total-section">
+                <div class="form-title">
+                    <span>报价结果</span>
+                    <button class="toggle-btn" id="color-total-toggle-btn">
+                        <span class="toggle-icon">▶</span> 展开明细
+                    </button>
+                </div>
+                <div class="total-grid">
+                    <div class="total-item"><label>基础费用合计</label><div class="amount" id="base-total-amount">¥ 0.00</div></div>
+                    <div class="total-item"><label>后道工序合计</label><div class="amount" id="final-process-amount">¥ 0.00</div></div>
+                    <div class="total-item"><label>订单总价</label><div class="amount" id="total-amount">¥ 0.00</div></div>
+                    <div class="total-item"><label>纸箱单价</label><div class="amount" id="unit-amount">¥ 0.000/个</div></div>
+                </div>
+            </div>
+            
+            <div class="btn-section">
+                <button class="calculate-btn" id="color-calculate-btn">计算报价</button>
             </div>
         </div>
-        
-        <!-- 选择数量 -->
-        <div class="input-group">
-            <label>订购数量</label>
-            <select id="quantity">
-                <option value="100">100个以下</option>
-                <option value="500" selected>100-500个</option>
-                <option value="1000">500-1000个</option>
-                <option value="5000">1000个以上</option>
-            </select>
-        </div>
-        
-        <!-- 特殊要求 -->
-        <div class="input-group">
-            <label>特殊要求 (可多选)</label>
-            <div class="options">
-                <label class="option-checkbox">
-                    <input type="checkbox" id="print"> 印刷LOGO
-                </label>
-                <label class="option-checkbox">
-                    <input type="checkbox" id="waterproof"> 防水处理
-                </label>
-                <label class="option-checkbox">
-                    <input type="checkbox" id="handle"> 手提孔
-                </label>
-                <label class="option-checkbox">
-                    <input type="checkbox" id="urgent"> 加急生产
-                </label>
+
+        <div class="tab-content" id="grass-box">
+            <div class="header" id="grass-header">
+                <h1>长美纸箱报价系统 - 草箱</h1>
+                <div class="price-reference-panel" id="grass-price-reference-panel"></div>
             </div>
-        </div>
-        
-        <!-- 计算按钮 -->
-        <button class="calculate-btn" onclick="calculatePrice()">
-            🧮 立即计算报价
-        </button>
-        
-        <!-- 结果显示 -->
-        <div class="result-box" id="resultBox">
-            <div class="result-item">
-                <span>纸箱类型：</span>
-                <span id="resultType">-</span>
+            
+            <div class="form-section">
+                <div class="form-title">基础信息输入</div>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="grass-product-type">产品类型</label>
+                        <select id="grass-product-type"><option value="opposite-box" selected>对口箱</option></select>
+                    </div>
+                    <div class="form-group">
+                        <label for="grass-layer-type">纸板层级</label>
+                        <select id="grass-layer-type">
+                            <option value="5bc">5层BC楞</option>
+                            <option value="3c">3层C楞</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="grass-config">纸板配置</label>
+                        
+                        <select id="grass-config">
+                            <option value="B535C" data-price500="2.35" data-price1000="2.16" data-price1001="2.11">B535C-基础配置：110-90-60-90-90</option>
+                            <option value="A636A" data-price500="2.71" data-price1000="2.5" data-price1001="2.45">A636A-普通配置：130-110-60-110-130</option>
+                            <option value="Y859Y" data-price500="3.3" data-price1000="3.36" data-price1001="3.31">Y859Y-中等配置：160-140-90-170-160</option>
+                            <option value="J959K" data-price500="4.15" data-price1000="3.91" data-price1001="3.86">J959K-加硬配置：150金太阳-170-90-170-200g</option>
+                            <option value="Y8A" data-price500="2.01" data-price1000="1.7" data-price1001="1.68">Y8A-普通配置：150-130-120g</option>
+                            <option value="Y9Y" data-price500="2.27" data-price1000="2.22" data-price1001="2.2">Y9Y-中等配置：160-170-160</option>
+                        </select>
+                    </div>
+                    <div class="size-group">
+                        <label>纸箱尺寸（mm）</label>
+                        <div class="size-inputs">
+                            <div class="form-group"><label for="grass-length">长</label><input type="number" id="grass-length" value="420" min="1"></div>
+                            <div class="form-group"><label for="grass-width">宽</label><input type="number" id="grass-width" value="370" min="1"></div>
+                            <div class="form-group"><label for="grass-height">高</label><input type="number" id="grass-height" value="150" min="1"></div>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="grass-quantity">订单数量（个）</label>
+                        <input type="number" id="grass-quantity" value="1000" min="1">
+                    </div>
+                    <div class="form-group">
+                        <label>可选费用</label>
+                        <div class="grass-check-group">
+                            <input type="checkbox" id="grass-print-check">
+                            <label for="grass-print-check">印刷版费（300元）</label>
+                        </div>
+                        <div class="grass-check-group">
+                            <input type="checkbox" id="grass-design-check">
+                            <label for="grass-design-check">设计费（100元）</label>
+                        </div>
+                    </div>
+                </div>
             </div>
-            <div class="result-item">
-                <span>尺寸规格：</span>
-                <span id="resultSize">-</span>
+            
+            <div class="price-section" id="grass-price-section">
+                <div class="form-title">
+                    <span>价格明细</span>
+                    <button class="toggle-btn" id="grass-price-toggle-btn">
+                        <span class="toggle-icon">▶</span> 展开
+                    </button>
+                </div>
+                <div class="grass-price-grid">
+                    <div class="grass-price-item"><label>纸板款</label><div class="amount" id="grass-board-amount">¥ 0.00</div></div>
+                    <div class="grass-price-item"><label>印刷版费</label><div class="amount" id="grass-print-board-amount">¥ 0.00</div></div>
+                    <div class="grass-price-item"><label>设计费</label><div class="amount" id="grass-design-amount">¥ 0.00</div></div>
+                    <div class="grass-price-item"><label>加工费</label><div class="amount" id="grass-processing-amount">¥ 0.00</div></div>
+                </div>
             </div>
-            <div class="result-item">
-                <span>单价：</span>
-                <span id="unitPrice" style="font-weight: bold;">-</span>
+            
+            <div class="total-section">
+                <div class="form-title">
+                    <span>报价结果</span>
+                    <button class="toggle-btn" id="grass-total-toggle-btn">
+                        <span class="toggle-icon">▶</span> 展开明细
+                    </button>
+                </div>
+                <div class="total-grid">
+                    <div class="total-item"><label>订单总价</label><div class="amount" id="grass-total-amount">¥ 0.00</div></div>
+                    <div class="total-item"><label>纸箱单价</label><div class="amount" id="grass-unit-amount">¥ 0.000/个</div></div>
+                </div>
             </div>
-            <div class="result-item">
-                <span>总价：</span>
-                <span id="totalPrice" style="font-size: 24px; color: #ffeb3b;">-</span>
+            
+            <div class="btn-section">
+                <button class="calculate-btn" id="grass-calculate-btn">计算报价</button>
             </div>
-            <div class="result-item">
-                <span>生产周期：</span>
-                <span id="deliveryTime">-</span>
-            </div>
-        </div>
-        
-        <!-- 二维码分享 -->
-        <div class="qr-section">
-            <p style="color: #333; font-weight: bold;">📱 手机扫码使用</p>
-            <div class="qr-code" id="qrCode">
-                扫码使用纸箱报价工具
-            </div>
-            <p class="share-text">将此页面链接发送给客户，随时随地查询报价</p>
         </div>
     </div>
 
+    <button class="open-admin" id="open-admin">⚙️</button>
+    <div class="admin-price-panel" id="admin-panel">
+        <div class="panel-title" id="panel-title">彩箱价格管理</div>
+        
+        <div id="color-admin-content">
+            <div class="price-row"><span>250g白板</span><input id="a1"></div>
+            <div class="price-row"><span>300g白板</span><input id="a2"></div>
+            <div class="price-row"><span>350g白板</span><input id="a3"></div>
+            <div class="price-row"><span>250g白卡</span><input id="a4"></div>
+            <div class="price-row"><span>300g白卡</span><input id="a5"></div>
+            <div class="price-row"><span>350g白卡</span><input id="a6"></div>
+            <div class="price-row"><span>250g海龙牛卡</span><input id="a7"></div>
+            <div class="price-row"><span>250g箱板纸</span><input id="a8"></div>
+            <div class="price-row"><span>300g箱板纸</span><input id="a9"></div>
+            <div class="price-row"><span>350g箱板纸</span><input id="a10"></div>
+            <div style="height:10px"></div>
+            <div class="price-row"><span>130-130</span><input id="b1"></div>
+            <div class="price-row"><span>140-140</span><input id="b2"></div>
+            <div class="price-row"><span>160-150</span><input id="b3"></div>
+            <div class="price-row"><span>130-140白</span><input id="b4"></div>
+        </div>
+
+        <div id="grass-admin-content" style="display:none;">
+            <div class="price-row"><span>B535C <500㎡</span><input id="g1"></div>
+            <div class="price-row"><span>B535C 500-1000㎡</span><input id="g2"></div>
+            <div class="price-row"><span>B535C ≥1000㎡</span><input id="g3"></div>
+            <div style="height:5px"></div>
+            <div class="price-row"><span>A636A <500㎡</span><input id="g4"></div>
+            <div class="price-row"><span>A636A 500-1000㎡</span><input id="g5"></div>
+            <div class="price-row"><span>A636A ≥1000㎡</span><input id="g6"></div>
+            <div style="height:5px"></div>
+            <div class="price-row"><span>Y859Y <500㎡</span><input id="g7"></div>
+            <div class="price-row"><span>Y859Y 500-1000㎡</span><input id="g8"></div>
+            <div class="price-row"><span>Y859Y ≥1000㎡</span><input id="g9"></div>
+            <div style="height:5px"></div>
+            <div class="price-row"><span>J959K <500㎡</span><input id="g10"></div>
+            <div class="price-row"><span>J959K 500-1000㎡</span><input id="g11"></div>
+            <div class="price-row"><span>J959K ≥1000㎡</span><input id="g12"></div>
+            <div style="height:5px"></div>
+            <div class="price-row"><span>Y8A <500㎡</span><input id="g13"></div>
+            <div class="price-row"><span>Y8A 500-1000㎡</span><input id="g14"></div>
+            <div class="price-row"><span>Y8A ≥1000㎡</span><input id="g15"></div>
+            <div style="height:5px"></div>
+            <div class="price-row"><span>Y9Y <500㎡</span><input id="g16"></div>
+            <div class="price-row"><span>Y9Y 500-1000㎡</span><input id="g17"></div>
+            <div class="price-row"><span>Y9Y ≥1000㎡</span><input id="g18"></div>
+        </div>
+
+        <button class="save-to-server" id="save-to-server">保存到服务器</button>
+        <button class="close-admin" id="close-admin">关闭面板</button>
+    </div>
+
     <script>
-        // 价格计算规则
-        const priceRules = {
-            regular: { base: 1.5, sizeFactor: 0.01 },
-            hard: { base: 2.2, sizeFactor: 0.012 },
-            corrugated: { base: 2.8, sizeFactor: 0.015 },
-            custom: { base: 3.5, sizeFactor: 0.02 }
-        };
+        const tabBtns = document.querySelectorAll('.tab-btn');
+        let currentTab = 'color-box';
         
-        const materialMultiplier = {
-            thin: 1.0,
-            medium: 1.3,
-            thick: 1.6,
-            double: 2.0
-        };
-        
-        const quantityDiscount = {
-            100: 1.0,
-            500: 0.95,
-            1000: 0.9,
-            5000: 0.85
-        };
-        
-        const extraCosts = {
-            print: 0.3,
-            waterproof: 0.5,
-            handle: 0.2,
-            urgent: 0.4
-        };
-        
-        function calculatePrice() {
-            // 获取用户输入
-            const boxType = document.getElementById('boxType').value;
-            const material = document.getElementById('material').value;
-            const length = parseFloat(document.getElementById('length').value) || 30;
-            const width = parseFloat(document.getElementById('width').value) || 20;
-            const height = parseFloat(document.getElementById('height').value) || 15;
-            const quantity = parseInt(document.getElementById('quantity').value) || 500;
-            
-            // 计算体积（平方厘米）
-            const volume = (length * width * 2 + length * height * 2 + width * height * 2) / 10000;
-            
-            // 基础计算
-            const basePrice = priceRules[boxType].base;
-            const sizeCost = volume * priceRules[boxType].sizeFactor;
-            const materialCost = materialMultiplier[material];
-            
-            // 数量折扣
-            let discount = 1.0;
-            if (quantity >= 5000) discount = quantityDiscount[5000];
-            else if (quantity >= 1000) discount = quantityDiscount[1000];
-            else if (quantity >= 500) discount = quantityDiscount[500];
-            else discount = quantityDiscount[100];
-            
-            // 额外费用
-            let extras = 0;
-            if (document.getElementById('print').checked) extras += extraCosts.print;
-            if (document.getElementById('waterproof').checked) extras += extraCosts.waterproof;
-            if (document.getElementById('handle').checked) extras += extraCosts.handle;
-            if (document.getElementById('urgent').checked) extras += extraCosts.urgent;
-            
-            // 计算单价和总价
-            let unitPrice = (basePrice + sizeCost) * materialCost * discount + extras;
-            unitPrice = Math.round(unitPrice * 100) / 100; // 保留两位小数
-            
-            let totalPrice = unitPrice * quantity;
-            totalPrice = Math.round(totalPrice * 100) / 100;
-            
-            // 更新结果显示
-            document.getElementById('resultType').textContent = 
-                document.getElementById('boxType').options[document.getElementById('boxType').selectedIndex].text;
-            
-            document.getElementById('resultSize').textContent = 
-                `${length}×${width}×${height}cm`;
-            
-            document.getElementById('unitPrice').textContent = `¥${unitPrice}`;
-            document.getElementById('totalPrice').textContent = `¥${totalPrice}`;
-            
-            // 生产周期
-            let deliveryDays = 5;
-            if (quantity > 1000) deliveryDays = 7;
-            if (document.getElementById('urgent').checked) deliveryDays = 3;
-            document.getElementById('deliveryTime').textContent = `${deliveryDays}天`;
-            
-            // 显示结果
-            document.getElementById('resultBox').style.display = 'block';
-            
-            // 生成二维码文本
-            generateQRCode(length, width, height, boxType);
+        tabBtns.forEach(btn => {
+            btn.addEventListener('click', function() {
+                tabBtns.forEach(b => b.classList.remove('active'));
+                document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+                this.classList.add('active');
+                const tabId = this.dataset.tab;
+                document.getElementById(tabId).classList.add('active');
+                currentTab = tabId;
+            });
+        });
+
+        const colorPriceSec = document.getElementById('color-price-section');
+        const colorToggle = document.getElementById('color-price-toggle-btn');
+        const colorTotalToggle = document.getElementById('color-total-toggle-btn');
+        function toggleColor(){
+            colorPriceSec.classList.toggle('expanded');
+            const icon = colorToggle.querySelector('.toggle-icon');
+            if(colorPriceSec.classList.contains('expanded')){
+                colorToggle.innerHTML='<span class="toggle-icon rotated">▼</span> 收起';
+                colorTotalToggle.innerHTML='<span class="toggle-icon rotated">▼</span> 收起明细';
+            }else{
+                colorToggle.innerHTML='<span class="toggle-icon">▶</span> 展开';
+                colorTotalToggle.innerHTML='<span class="toggle-icon">▶</span> 展开明细';
+            }
         }
-        
-        function generateQRCode(l, w, h, type) {
-            const qrText = `纸箱报价查询
-尺寸: ${l}×${w}×${h}cm
-类型: ${type}
-时间: ${new Date().toLocaleDateString()}
-链接: ${window.location.href}`;
-            
-            // 这里可以集成真正的二维码生成库
-            // 免费方案：使用qrcode.js库
-            document.getElementById('qrCode').innerHTML = `
-                <div style="text-align:center; padding:10px;">
-                    <div style="font-size:12px; margin-bottom:5px;">扫码分享</div>
-                    <div style="font-size:10px; color:#888;">报价工具</div>
-                </div>`;
+        colorToggle.addEventListener('click',toggleColor);
+        colorTotalToggle.addEventListener('click',toggleColor);
+
+        document.getElementById('color-calculate-btn').addEventListener('click', function(){
+            const qty=+document.getElementById('quantity').value||0;
+            const L=+document.getElementById('length').value||0,W=+document.getElementById('width').value||0,H=+document.getElementById('height').value||0;
+            const type=document.getElementById('product-type').value;
+            const paperLen=(L+W)*2+40;
+            let paperW=0;
+            switch(type){
+                case 'double-cover':paperW=W/2+25+H+W+40;break;
+                case 'flat-fold':paperW=W+50+H+15;break;
+                case 'roof-box':paperW=W/2+25+H+75;if(W>=160)paperW+=10;break;
+                case 'opposite-box':paperW=W+H+15;break;
+                case 'concave-box':paperW=W/2+25+H+W+30+20;break;
+            }
+            const sizes=[450,475,500,525,575,600,625,650,675,700,750,787,800,850,950];
+            const fitW=sizes.find(w=>w>=paperW)||sizes.at(-1);
+            if(paperLen>1300||fitW>960){alert('尺寸超限');return;}
+            const lm=paperLen/1000,wm=fitW/1000;
+
+            const pSel=document.getElementById('paper-type');
+            const wt=+pSel.selectedOptions[0].dataset.weight,ton=+pSel.selectedOptions[0].dataset.price;
+            const paper=+(lm*wm*wt*(ton/1000)*(qty+200)+(qty<3000?30:0)).toFixed(2);
+            const k=Math.ceil(qty/1000);let print=0;
+            if(paperLen<=1035&&fitW<=720)print=Math.max(250+(k-1)*50,250);
+            else if(paperLen<=1160&&fitW<=870)print=Math.max(260+(k-1)*80,260);
+            else if(paperLen<=1300&&fitW<=960)print=k<=3?600:600+(k-3)*120;
+            print=+print.toFixed(2);
+            const procUnit=qty>=5000?0.5:0.6;
+            const proc=+Math.max(lm*wm*procUnit*(qty+100),400).toFixed(2);
+            const handleType=document.getElementById('handle-type').value;
+            const handle=+(handleType!='none'?0.07*(qty+100):0).toFixed(2);
+            const corPrice=+document.getElementById('corrugated-type').selectedOptions[0].dataset.price;
+            const cor=+((lm-0.005)*(wm-0.005)*corPrice*(qty+100)).toFixed(2);
+            const paperValue = document.getElementById('paper-type').value;
+            const noFilmPapers = ["250g-hailong","250g-boxboard","300g-boxboard","350g-boxboard"];
+            let film = 0;
+            if (!noFilmPapers.includes(paperValue)) {
+              film = +Math.max(lm * wm * 0.35 * (qty + 200), 100).toFixed(2);
+            }
+            const cut=150,des=100;
+            const base=paper+print+film+cor+cut+proc+handle+des;
+
+            let gold=0,sky=0,emb=0,emb2=0,uv=0,deep=0;
+            const gck=document.getElementById('gold-stamping').checked;
+            if(gck){const gl=+document.getElementById('gold-length').value/10||0,gw=+document.getElementById('gold-width').value/10||0;const pt=Math.max((gl+2)*(gw+2)*0.15,50);const co=Math.max((gl+2)*(gw+2)*0.0005*(qty+100),200);gold=+(pt+co).toFixed(2);}
+            const sc=document.getElementById('skylight').checked;
+            if(sc){const sl=+document.getElementById('skylight-length').value/10||0,sw=+document.getElementById('skylight-width').value/10||0;const sh=Math.max((sl+3)*(sw+3)*0.017*0.018*(qty+100),100);const st=Math.max(0.2*(qty+100),200);sky=+(sh+st).toFixed(2);}
+            const ec=document.getElementById('emboss').checked;
+            if(ec){const el=+document.getElementById('emboss-length').value/10||0,ew=+document.getElementById('emboss-width').value/10||0;const ep=Math.max((el+2)*(ew+2)*0.2,50);const ec=Math.max(0.1*(qty+100),200);emb=+(ep+ec).toFixed(2);}
+            if(document.getElementById('embossing').checked) emb2=+Math.max(0.05*(qty+100),100).toFixed(2);
+            if(document.getElementById('uv-process').checked) uv=+(50+Math.max(0.15*(qty+100),200)).toFixed(2);
+            const df=document.getElementById('deep-emboss-front').checked,ds=document.getElementById('deep-emboss-side').checked;
+            if(df||ds){const bl=L/10,bw=W/10,bh=H/10;const f=df?bl*bh*0.1*2:0;const s=ds?bw*bh*0.1*2:0;let c=0;if(paperLen<=1035&&fitW<=720)c=Math.max(0.1*(qty+100),200);else c=Math.max(0.2*(qty+100),200);deep=+(f+s+c).toFixed(2);}
+            const processTotal=+((gold+sky+emb+emb2+uv+deep)).toFixed(2);
+            const total=+(base+processTotal).toFixed(2);
+            const unit=qty>0?(total/qty).toFixed(3):0;
+
+            document.getElementById('paper-amount').textContent=`¥ ${paper.toFixed(2)}`;
+            document.getElementById('print-amount').textContent=`¥ ${print.toFixed(2)}`;
+            document.getElementById('film-amount').textContent=`¥ ${film.toFixed(2)}`;
+            document.getElementById('corrugated-amount').textContent=`¥ ${cor.toFixed(2)}`;
+            document.getElementById('processing-amount').textContent=`¥ ${proc.toFixed(2)}`;
+            document.getElementById('handle-amount').textContent=`¥ ${handle.toFixed(2)}`;
+            document.getElementById('gold-total-amount').textContent=`¥ ${gold.toFixed(2)}`;
+            document.getElementById('skylight-total-amount').textContent=`¥ ${sky.toFixed(2)}`;
+            document.getElementById('emboss-total-amount').textContent=`¥ ${emb.toFixed(2)}`;
+            document.getElementById('embossing-amount').textContent=`¥ ${emb2.toFixed(2)}`;
+            document.getElementById('uv-total-amount').textContent=`¥ ${uv.toFixed(2)}`;
+            document.getElementById('deep-emboss-total-amount').textContent=`¥ ${deep.toFixed(2)}`;
+            document.getElementById('process-total-amount').textContent=`¥ ${processTotal.toFixed(2)}`;
+            document.getElementById('base-total-amount').textContent=`¥ ${base.toFixed(2)}`;
+            document.getElementById('final-process-amount').textContent=`¥ ${processTotal.toFixed(2)}`;
+            document.getElementById('total-amount').textContent=`¥ ${total}`;
+            document.getElementById('unit-amount').textContent=`¥ ${unit}/个`;
+        });
+
+        const grassPriceSec = document.getElementById('grass-price-section');
+        const grassToggle = document.getElementById('grass-price-toggle-btn');
+        const grassTotalToggle = document.getElementById('grass-total-toggle-btn');
+        function toggleGrass(){
+            grassPriceSec.classList.toggle('expanded');
+            const icon = grassToggle.querySelector('.toggle-icon');
+            if(grassPriceSec.classList.contains('expanded')){
+                grassToggle.innerHTML='<span class="toggle-icon rotated">▼</span> 收起';
+                grassTotalToggle.innerHTML='<span class="toggle-icon rotated">▼</span> 收起明细';
+            }else{
+                grassToggle.innerHTML='<span class="toggle-icon">▶</span> 展开';
+                grassTotalToggle.innerHTML='<span class="toggle-icon">▶</span> 展开明细';
+            }
         }
-        
-        // 页面加载时生成默认二维码
-        window.onload = function() {
-            calculatePrice();
-        };
+        grassToggle.addEventListener('click',toggleGrass);
+        grassTotalToggle.addEventListener('click',toggleGrass);
+
+        document.getElementById('grass-calculate-btn').addEventListener('click', function () {
+            const qty = parseInt(document.getElementById('grass-quantity').value) || 0;
+            const L = parseInt(document.getElementById('grass-length').value) || 0;
+            const W = parseInt(document.getElementById('grass-width').value) || 0;
+            const H = parseInt(document.getElementById('grass-height').value) || 0;
+            
+            // ==========新增校验开始==========
+            if(L < 265 || W < 80 || H < 100 || (W + H) < 300){
+                alert("此规格不支持！\n限制标准：\n长度必须>=265mm\n宽度必须>=80mm\n高度必须>=100mm\n宽+高之和必须>=300mm\n以上四项必须全部满足才可以报价");
+                return;
+            }
+            // ==========新增校验结束==========
+            
+            
+            const opt = document.getElementById('grass-config').selectedOptions[0];
+            const needPrint = document.getElementById('grass-print-check').checked;
+            const needDesign = document.getElementById('grass-design-check').checked;
+
+            if (!qty || !L || !W || !H) { alert("请填写完整数量与尺寸"); return; }
+
+            const boardLengthMM = (L + W) * 2 + 35;
+            const boardWidthMM = W + H + 5;
+            if (boardLengthMM < 300 || boardLengthMM > 4000 || boardWidthMM < 200 || boardWidthMM > 2000) {
+                alert(`⚠️ 尺寸超限：${boardLengthMM}×${boardWidthMM}mm`); return;
+            }
+
+            const boardLengthM = boardLengthMM / 1000;
+            const boardWidthM = boardWidthMM / 1000;
+            const singleArea = boardLengthM * boardWidthM;
+            const totalNum = qty + 20;
+            const totalArea = singleArea * totalNum;
+
+            let unitPrice = 0;
+            if (totalArea < 500) unitPrice = parseFloat(opt.dataset.price500) || 0;
+            else if (totalArea < 1000) unitPrice = parseFloat(opt.dataset.price1000) || 0;
+            else unitPrice = parseFloat(opt.dataset.price1001) || 0;
+
+            const boardCost = +(totalArea * unitPrice).toFixed(2);
+            let processCost = +(totalArea * 0.2).toFixed(2); processCost = Math.max(processCost, 100);
+            const printCost = needPrint ? 300 : 0;
+            const designCost = needDesign ? 100 : 0;
+            const total = +(boardCost + processCost + printCost + designCost).toFixed(2);
+            const unit = qty > 0 ? (total / qty).toFixed(3) : '0.00';
+
+            document.getElementById('grass-board-amount').innerText = `¥ ${boardCost.toFixed(2)}`;
+            document.getElementById('grass-processing-amount').innerText = `¥ ${processCost.toFixed(2)}`;
+            document.getElementById('grass-print-board-amount').innerText = `¥ ${printCost.toFixed(2)}`;
+            document.getElementById('grass-design-amount').innerText = `¥ ${designCost.toFixed(2)}`;
+            document.getElementById('grass-total-amount').innerText = `¥ ${total}`;
+            document.getElementById('grass-unit-amount').innerText = `¥ ${unit}/个`;
+        });
+
+        window.addEventListener('load',()=>{
+            document.getElementById('color-calculate-btn').click();
+            const layer=document.getElementById('grass-layer-type');
+            const conf=document.getElementById('grass-config');
+            layer.addEventListener('change',()=>{
+                const is5=layer.value==='5bc';
+                Array.from(conf.options).forEach(o=>{
+                    const v=o.value;
+                    o.hidden=!((is5&&['B535C','A636A','Y859Y','J959K'].includes(v))||(!is5&&['Y8A','Y9Y'].includes(v)));
+                });
+                conf.selectedIndex=0;
+                while(conf.options[conf.selectedIndex].hidden) conf.selectedIndex++;
+            });
+            layer.dispatchEvent(new Event('change'));
+        });
+
+        document.getElementById('open-admin').onclick = () => {
+          const panel = document.getElementById('admin-panel');
+          panel.classList.toggle('show');
+          
+          if(currentTab === 'color-box'){
+            document.getElementById('color-admin-content').style.display = 'block';
+            document.getElementById('grass-admin-content').style.display = 'none';
+            document.getElementById('panel-title').textContent = '彩箱价格管理';
+            loadColorPrices();
+          }else{
+            document.getElementById('color-admin-content').style.display = 'none';
+            document.getElementById('grass-admin-content').style.display = 'block';
+            document.getElementById('panel-title').textContent = '草箱价格管理';
+            loadGrassPrices();
+          }
+        }
+
+        document.getElementById('close-admin').onclick = () => {
+          document.getElementById('admin-panel').classList.remove('show');
+        }
+
+        function loadColorPrices() {
+          const paperSelect = document.getElementById('paper-type');
+          const corSelect = document.getElementById('corrugated-type');
+          
+          document.getElementById('a1').value = paperSelect.querySelector('[value="250g-whiteboard"]').dataset.price;
+          document.getElementById('a2').value = paperSelect.querySelector('[value="300g-whiteboard"]').dataset.price;
+          document.getElementById('a3').value = paperSelect.querySelector('[value="350g-whiteboard"]').dataset.price;
+          document.getElementById('a4').value = paperSelect.querySelector('[value="250g-whitecard"]').dataset.price;
+          document.getElementById('a5').value = paperSelect.querySelector('[value="300g-whitecard"]').dataset.price;
+          document.getElementById('a6').value = paperSelect.querySelector('[value="350g-whitecard"]').dataset.price;
+          document.getElementById('a7').value = paperSelect.querySelector('[value="250g-hailong"]').dataset.price;
+          document.getElementById('a8').value = paperSelect.querySelector('[value="250g-boxboard"]').dataset.price;
+          document.getElementById('a9').value = paperSelect.querySelector('[value="300g-boxboard"]').dataset.price;
+          document.getElementById('a10').value = paperSelect.querySelector('[value="350g-boxboard"]').dataset.price;
+          
+          document.getElementById('b1').value = corSelect.querySelector('[value="130-130"]').dataset.price;
+          document.getElementById('b2').value = corSelect.querySelector('[value="140-140"]').dataset.price;
+          document.getElementById('b3').value = corSelect.querySelector('[value="160-150"]').dataset.price;
+          document.getElementById('b4').value = corSelect.querySelector('[value="130-140-white"]').dataset.price;
+        }
+
+        function loadGrassPrices() {
+          const cfg = document.getElementById('grass-config');
+          document.getElementById('g1').value = cfg.querySelector('[value="B535C"]').dataset.price500;
+          document.getElementById('g2').value = cfg.querySelector('[value="B535C"]').dataset.price1000;
+          document.getElementById('g3').value = cfg.querySelector('[value="B535C"]').dataset.price1001;
+          
+          document.getElementById('g4').value = cfg.querySelector('[value="A636A"]').dataset.price500;
+          document.getElementById('g5').value = cfg.querySelector('[value="A636A"]').dataset.price1000;
+          document.getElementById('g6').value = cfg.querySelector('[value="A636A"]').dataset.price1001;
+          
+          document.getElementById('g7').value = cfg.querySelector('[value="Y859Y"]').dataset.price500;
+          document.getElementById('g8').value = cfg.querySelector('[value="Y859Y"]').dataset.price1000;
+          document.getElementById('g9').value = cfg.querySelector('[value="Y859Y"]').dataset.price1001;
+          
+          document.getElementById('g10').value = cfg.querySelector('[value="J959K"]').dataset.price500;
+          document.getElementById('g11').value = cfg.querySelector('[value="J959K"]').dataset.price1000;
+          document.getElementById('g12').value = cfg.querySelector('[value="J959K"]').dataset.price1001;
+          
+          document.getElementById('g13').value = cfg.querySelector('[value="Y8A"]').dataset.price500;
+          document.getElementById('g14').value = cfg.querySelector('[value="Y8A"]').dataset.price1000;
+          document.getElementById('g15').value = cfg.querySelector('[value="Y8A"]').dataset.price1001;
+          
+          document.getElementById('g16').value = cfg.querySelector('[value="Y9Y"]').dataset.price500;
+          document.getElementById('g17').value = cfg.querySelector('[value="Y9Y"]').dataset.price1000;
+          document.getElementById('g18').value = cfg.querySelector('[value="Y9Y"]').dataset.price1001;
+        }
+
+        document.getElementById('save-to-server').onclick = async () => {
+  const pwd = prompt("请输入管理员密码：");
+  if (!pwd) return;
+
+  try {
+    let params = {};
+
+    if (currentTab === 'color-box') {
+      params = {
+        password: pwd, // 只把密码传给后端验证
+        "250g-whiteboard": document.getElementById('a1').value,
+        "300g-whiteboard": document.getElementById('a2').value,
+        "350g-whiteboard": document.getElementById('a3').value,
+        "250g-whitecard": document.getElementById('a4').value,
+        "300g-whitecard": document.getElementById('a5').value,
+        "350g-whitecard": document.getElementById('a6').value,
+        "250g-hailong": document.getElementById('a7').value,
+        "250g-boxboard": document.getElementById('a8').value,
+        "300g-boxboard": document.getElementById('a9').value,
+        "350g-boxboard": document.getElementById('a10').value,
+        "130-130": document.getElementById('b1').value,
+        "140-140": document.getElementById('b2').value,
+        "160-150": document.getElementById('b3').value,
+        "130-140-white": document.getElementById('b4').value,
+      };
+    } else {
+      params = {
+        password: pwd,
+        "B535C-price500": document.getElementById('g1').value,
+        "B535C-price1000": document.getElementById('g2').value,
+        "B535C-price1001": document.getElementById('g3').value,
+        "A636A-price500": document.getElementById('g4').value,
+        "A636A-price1000": document.getElementById('g5').value,
+        "A636A-price1001": document.getElementById('g6').value,
+        "Y859Y-price500": document.getElementById('g7').value,
+        "Y859Y-price1000": document.getElementById('g8').value,
+        "Y859Y-price1001": document.getElementById('g9').value,
+        "J959K-price500": document.getElementById('g10').value,
+        "J959K-price1000": document.getElementById('g11').value,
+        "J959K-price1001": document.getElementById('g12').value,
+        "Y8A-price500": document.getElementById('g13').value,
+        "Y8A-price1000": document.getElementById('g14').value,
+        "Y8A-price1001": document.getElementById('g15').value,
+        "Y9Y-price500": document.getElementById('g16').value,
+        "Y9Y-price1000": document.getElementById('g17').value,
+        "Y9Y-price1001": document.getElementById('g18').value,
+      };
+    }
+
+    const res = await fetch('/save-price', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(params)
+    });
+
+    const msg = await res.text();
+    alert(msg);
+    if (res.ok) window.location.reload();
+  } catch (err) {
+    alert('❌ 保存失败：' + err.message);
+  }
+};
     </script>
 </body>
 </html>
